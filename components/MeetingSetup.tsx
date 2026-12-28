@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from './ui/button'
 
 const MeetingSetup = ({setIssetupComplete} : {setIssetupComplete : (value: boolean) => void}) => {
-    const [isMicCamEnabled, setIsMicCamEnabled] = useState(false)
+    const [isMicCamOff, setIsMicCamOff] = useState(false)
     const call = useCall()
     if(!call){
         throw new Error ('use call must be within call component')
@@ -13,12 +13,12 @@ const MeetingSetup = ({setIssetupComplete} : {setIssetupComplete : (value: boole
     useEffect(() => {
         const initializeCall = async () => {
           try {
-            if (isMicCamEnabled) {
-              await call.camera.enable();
-              await call.microphone.enable();
-            } else {
+            if (isMicCamOff) {
               await call.camera.disable();
               await call.microphone.disable();
+            } else {
+              await call.camera.enable();
+              await call.microphone.enable();
             }
           } catch (error) {
             console.error("Error initializing devices:", error);
@@ -26,7 +26,7 @@ const MeetingSetup = ({setIssetupComplete} : {setIssetupComplete : (value: boole
         };
       
         initializeCall();
-      }, [isMicCamEnabled, call]);
+      }, [isMicCamOff, call]);
   return (
     <div className='h-screen w-full flex flex-col items-center justify-center gap-3 text-white'>
         <h1 className='text-2xl font-semibold'>Set Up</h1>
@@ -35,8 +35,8 @@ const MeetingSetup = ({setIssetupComplete} : {setIssetupComplete : (value: boole
             <label className="flex-center gap-2 font-medium">
                 <input
                     type='checkbox'
-                    checked={isMicCamEnabled}
-                    onChange={(e) => setIsMicCamEnabled(e.target.checked)}
+                    checked={isMicCamOff}
+                    onChange={(e) => setIsMicCamOff(e.target.checked)}
                 />
                 Join with microphone and camera off
             </label>
